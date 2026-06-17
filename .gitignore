@@ -1,0 +1,34 @@
+# Generated CI/CD workflows (from codesentinel init-cicd)
+.github/workflows/github-scan.yml
+.github/workflows/github-scan-pr.yml
+
+# Scan cache
+.codesentinel_cache/
+
+# Generated reports
+reports/
+coverage_html/
+htmlcov/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+venv/
+.venv/
+
+# Training output
+training_output/
+test_scan/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

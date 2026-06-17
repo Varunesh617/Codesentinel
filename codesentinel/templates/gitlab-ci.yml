@@ -1,0 +1,24 @@
+image: python:3.12
+
+stages:
+  - scan
+
+variables:
+  CODESENTINEL_PROFILE: ""
+
+codesentinel-scan:
+  stage: scan
+  before_script:
+    - pip install codesentinel[all]
+  script:
+    - codesentinel scan --strict --json --profile "$CODESENTINEL_PROFILE"
+  artifacts:
+    paths:
+      - reports/
+    reports:
+      codequality: reports/**/results.sarif
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      script:
+        - codesentinel scan --strict --json --diff --branch "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --profile "$CODESENTINEL_PROFILE"
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "develop"'

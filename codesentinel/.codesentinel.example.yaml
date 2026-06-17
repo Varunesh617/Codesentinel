@@ -1,0 +1,11 @@
+# CodeSentinel Example Configuration
+severity_threshold: low
+threads: 4
+incremental: false
+exclude:
+  - tests
+  - docs
+  - vendor
+max_file_size: 1000000
+cache_dir: .codesentinel_cache
+report_dir: reports

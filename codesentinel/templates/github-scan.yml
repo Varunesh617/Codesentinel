@@ -1,0 +1,44 @@
+name: CodeSentinel Scan
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CodeSentinel
+        run: pip install codesentinel[all]
+
+      - name: Run scan (full)
+        run: codesentinel scan --strict --json --profile "${{ inputs.profile || '' }}"
+
+      - name: Run scan (diff for PRs)
+        if: github.event_name == 'pull_request'
+        run: codesentinel scan --strict --json --diff --branch "${{ github.base_ref }}"
+
+      - name: Upload SARIF to GitHub Code Scanning
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: reports/**/results.sarif
+        continue-on-error: true
+
+      - name: Upload scan reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: codesentinel-reports
+          path: reports/

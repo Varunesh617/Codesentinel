@@ -1,0 +1,46 @@
+trigger:
+  - main
+  - master
+  - develop
+
+pr:
+  - main
+  - master
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  python.version: "3.12"
+  codesentinel.profile: ""
+
+steps:
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: "$(python.version)"
+    displayName: "Set up Python $(python.version)"
+
+  - script: pip install codesentinel[all]
+    displayName: "Install CodeSentinel"
+
+  - script: |
+      codesentinel scan --strict --json --profile "$(codesentinel.profile)"
+    displayName: "Run CodeSentinel scan"
+
+  - script: |
+      codesentinel scan --strict --json --diff --branch "origin/$(System.PullRequest.TargetBranch)" --profile "$(codesentinel.profile)"
+    condition: eq(variables['Build.Reason'], 'PullRequest')
+    displayName: "Run CodeSentinel diff scan"
+
+  - task: PublishBuildArtifacts@1
+    inputs:
+      pathToPublish: reports/
+      artifactName: codesentinel-reports
+    displayName: "Publish scan reports"
+
+  - task: PublishCodeCoverageResults@1
+    inputs:
+      codeCoverageTool: sarif
+      summaryFileLocation: reports/**/results.sarif
+    displayName: "Publish SARIF results"
+    continueOnError: true

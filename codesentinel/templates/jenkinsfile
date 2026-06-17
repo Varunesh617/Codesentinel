@@ -1,0 +1,39 @@
+pipeline {
+    agent any
+
+    environment {
+        CODESENTINEL_PROFILE = ''
+    }
+
+    stages {
+        stage('Setup') {
+            steps {
+                sh 'pip install codesentinel[all]'
+            }
+        }
+
+        stage('Scan') {
+            steps {
+                script {
+                    if (env.CHANGE_ID) {
+                        sh "codesentinel scan --strict --json --diff --branch origin/${env.CHANGE_TARGET} --profile ${env.CODESENTINEL_PROFILE}"
+                    } else {
+                        sh "codesentinel scan --strict --json --profile ${env.CODESENTINEL_PROFILE}"
+                    }
+                }
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'reports/**/*', fingerprint: true
+                    publishCodeAnalysisResults analyzers: [sarifParser(qualityGates: '')]
+                }
+            }
+        }
+    }
+
+    post {
+        failure {
+            echo 'CodeSentinel scan found issues. Check the reports for details.'
+        }
+    }
+}

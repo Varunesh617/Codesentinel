@@ -1,0 +1,339 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "codesentinel"
+version = "1.0.0"
+description = "Local-first autonomous codebase auditor for vibe-coded repositories"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+keywords = ["security", "linter", "auditor", "static-analysis", "code-quality"]
+authors = [
+  { name = "CodeSentinel" }
+]
+
+dependencies = [
+  "typer>=0.12.0",
+  "rich>=13.0.0",
+  "pydantic>=2.5.0",
+  "pathspec>=0.12.0",
+  "pyyaml>=6.0",
+  "packaging>=23.0",
+  "requests>=2.31.0",
+  "platformdirs>=4.0.0",
+  "prompt-toolkit>=3.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+  "pytest-cov>=5.0.0",
+  "pytest-asyncio>=0.23.0",
+  "mypy>=1.8.0",
+  "ruff>=0.3.0",
+  "pre-commit>=3.6.0",
+]
+html = [
+  "jinja2>=3.1.0",
+]
+ai = [
+  "openai>=1.0.0",
+  "anthropic>=0.30.0",
+  "tree-sitter>=0.23.0",
+  "tree-sitter-languages>=1.10.0",
+]
+web = [
+  "fastapi>=0.100.0",
+  "uvicorn>=0.20.0",
+  "slowapi>=0.1.9",
+  "bcrypt>=4.0.0",
+]
+cloud = [
+  "boto3>=1.28.0",
+]
+opik = [
+  "opik>=2.0.0",
+]
+all = [
+  "codesentinel[dev,html,ai,web,cloud,opik]",
+]
+
+[project.scripts]
+codesentinel = "codesentinel.cli.app:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["codesentinel"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "S"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = "-v --cov=codesentinel --cov-report=term-missing --cov-report=html:coverage_html"
+
+# =============================================================================
+# CodeSentinel Configuration
+# =============================================================================
+# All settings below are OPTIONAL — defaults apply if omitted.
+# Uncomment any section to override its default behavior.
+#
+# Quick start — no config needed:
+#   pip install "codesentinel[all]"
+#   codesentinel scan
+# =============================================================================
+
+[tool.codesentinel]
+
+# ── Scan defaults ──────────────────────────────────────────────────────────
+
+severity_threshold = "medium"     # Minimum severity: info, low, medium, high, critical
+threads = 4                       # Parallel scanner threads
+incremental = false                # Only re-scan changed files since last run
+exclude = [                        # Directories to skip when scanning
+    "benchmark_repos",
+    "tests",
+    "scripts",
+    "test_scan",
+    "training_output",
+    "docs",
+    "examples",
+    ".codesentinel_cache",
+    "reports",
+    "coverage_html",
+    "htmlcov",
+    ".pytest_cache",
+]
+max_file_size = 1_000_000          # Skip files larger than this (bytes)
+cache_dir = ".codesentinel_cache"  # Where scan cache is stored
+report_dir = "reports"            # Where output reports go
+
+# ── Non-security categories to skip (noise reduction) ────────────────────
+# These categories produce many false-positives when scanning your own code.
+# Security-critical categories (security, secrets, dependency) always run.
+
+skip_categories = [
+    "architecture",      # Architecture/design pattern findings
+    "quality",           # Code complexity, duplicate code, etc.
+    "best_practice",     # Style/suggestion-level findings
+]
+
+# ── Diff mode defaults (scan only changed files) ───────────────────────────
+#
+# These set defaults for `codesentinel scan --diff`.
+# You can still override at the command line with --branch.
+
+# diff_enabled = false
+# diff_branch = "HEAD"
+
+# ── Interactive mode ───────────────────────────────────────────────────────
+#
+# When true, `codesentinel scan` pauses at each fixable finding and shows
+# you the proposed fix with a diff preview before applying.
+
+# interactive_mode = false
+
+# ═══════════════════════════════════════════════════════════════════════════
+# AI PROVIDER SETUP
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# CodeSentinel can auto-fix findings using an AI model. You need:
+#   1. The AI provider extras installed:  pip install "codesentinel[ai]"
+#   2. A running model (local or cloud)
+#
+# ── Quick examples ────────────────────────────────────────────────────────
+#
+#   # Ollama (local, free):
+#   codesentinel scan --fix --ai-provider ollama
+#
+#   # OpenAI:
+#   codesentinel scan --fix --ai-provider openai --ai-api-key sk-...
+#
+#   # Anthropic:
+#   codesentinel scan --fix --ai-provider anthropic --ai-api-key sk-ant-...
+#
+#   # Custom (any OpenAI-compatible API — works with ollama, vLLM, Groq,
+#   # Together, local推理 endpoints):
+#   codesentinel scan --fix --ai-provider custom --ai-base-url http://localhost:8000/v1
+#
+# ── Persistent config (sets defaults so you don't need CLI flags) ─────────
+#
+# Example — uncomment and fill in your values:
+
+# [tool.codesentinel.fix]
+# enabled = true
+#
+# # ── Provider: ollama ─────────────────────────────────────────────────────
+# # Requires: ollama running locally with a model pulled
+# #   ollama pull codellama:7b
+# provider = "ollama"
+# model = "codellama:7b"
+# host = "http://localhost:11434"
+#
+# # ── Provider: openai ─────────────────────────────────────────────────────
+# # provider = "openai"
+# # model = "gpt-4o"
+# # api_key = "sk-..."           # or set OPENAI_API_KEY env var
+#
+# # ── Provider: anthropic ──────────────────────────────────────────────────
+# # provider = "anthropic"
+# # model = "claude-sonnet-4-20250514"
+# # api_key = "sk-ant-..."       # or set ANTHROPIC_API_KEY env var
+#
+# # ── Provider: custom ─────────────────────────────────────────────────────
+# # Works with any OpenAI-compatible endpoint (ollama, vLLM, Together, Groq)
+# # provider = "custom"
+# # model = "mistral"
+# # base_url = "http://localhost:8000/v1"
+# # api_key = ""                 # set if your endpoint requires auth
+# # api_type = "compatible"
+
+# ═══════════════════════════════════════════════════════════════════════════
+# ADVANCED
+# ═══════════════════════════════════════════════════════════════════════════
+
+# ── Custom file extension mapping ─────────────────────────────────────────
+# Add or override which files get scanned for each language.
+
+# [tool.codesentinel.supported_extensions]
+# python = [".py", ".pyw"]
+# javascript = [".js", ".jsx", ".mjs"]
+# typescript = [".ts", ".tsx"]
+# go = [".go"]
+# java = [".java"]
+# rust = [".rs"]
+
+# ── Custom secret patterns ────────────────────────────────────────────────
+# Regex patterns to detect additional secrets (in addition to built-in ones).
+
+# [tool.codesentinel.secret_patterns]
+# my_service_key = "sk-my-[a-zA-Z0-9]{32}"
+
+# ── Plugin directories ────────────────────────────────────────────────────
+# Directories to scan for custom CodeSentinel plugins.
+
+# plugin_dirs = [".codesentinel/plugins"]
+
+# ═══════════════════════════════════════════════════════════════════════════
+# PROFILES
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# Profiles let you define preset configurations and activate them with:
+#   codesentinel scan --profile <name>
+#
+# ── CI profile ────────────────────────────────────────────────────────────
+# Fast CI-focused scan: only critical/high findings, no architecture noise.
+# Use:  codesentinel scan --profile ci
+
+[tool.codesentinel.profile.ci]
+severity_threshold = "high"       # Only CRITICAL and HIGH findings
+skip_categories = [
+    "architecture",
+    "quality",
+    "best_practice",
+]
+exclude = [
+    "benchmark_repos",
+    "tests",
+    "scripts",
+    "docs",
+    "examples",
+    ".codesentinel_cache",
+    "reports",
+    "coverage_html",
+    "htmlcov",
+    ".pytest_cache",
+    "node_modules",
+    "venv",
+    ".venv",
+    "__pycache__",
+]
+threads = 4
+incremental = true                 # Only re-scan changed files since last run
+
+# ── Full audit profile ────────────────────────────────────────────────────
+# Deep scan: everything enabled, every category, all severity levels.
+# Use:  codesentinel scan --profile full
+
+[tool.codesentinel.profile.full]
+severity_threshold = "informational"
+skip_categories = []
+incremental = false
+threads = 8
+
+# ── Pre-commit profile ────────────────────────────────────────────────────
+# Lightning-fast check for pre-commit hooks: only changed files, high+ only.
+# Integrate with:
+#   - repo: local
+#     hooks:
+#       - id: codesentinel
+#         name: CodeSentinel
+#         entry: codesentinel scan --profile pre-commit
+#         language: system
+#         types: [python, javascript, typescript, go, java, rust]
+
+[tool.codesentinel.profile.pre-commit]
+severity_threshold = "high"       # Only CRITICAL and HIGH — fast signal
+skip_categories = [
+    "architecture",              # Architecture patterns — too slow for pre-commit
+    "quality",                    # Code complexity / duplicates — noisy
+    "best_practice",              # Style suggestions — not blocking
+]
+exclude = [
+    "benchmark_repos",
+    "tests",
+    "scripts",
+    "docs",
+    "examples",
+    ".codesentinel_cache",
+    "reports",
+    "coverage_html",
+    "htmlcov",
+    ".pytest_cache",
+    "node_modules",
+    "venv",
+    ".venv",
+    "__pycache__",
+]
+threads = 2                       # Conservative — don't hog CPU on commit
+incremental = true                 # Only re-scan changed files
+
+# ── Watch profile ─────────────────────────────────────────────────────────
+# For continuous monitoring: codesentinel watch --profile watch
+# Lower threshold to catch medium issues during development.
+
+[tool.codesentinel.profile.watch]
+severity_threshold = "medium"
+skip_categories = [
+    "architecture",
+    "best_practice",
+]
+exclude = [
+    "benchmark_repos",
+    "tests",
+    "scripts",
+    ".codesentinel_cache",
+    "reports",
+    "coverage_html",
+    "htmlcov",
+    ".pytest_cache",
+    "node_modules",
+    "venv",
+    ".venv",
+    "__pycache__",
+]
+threads = 4
+incremental = true
