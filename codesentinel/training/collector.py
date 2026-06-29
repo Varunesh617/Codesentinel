@@ -1,3 +1,6 @@
+# Copyright (c) 2025 CodeSentinel Contributors
+# SPDX-License-Identifier: MIT
+
 """Fetches security-related commits from GitHub repositories."""
 
 from __future__ import annotations
@@ -7,13 +10,14 @@ import os
 import re
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import quote
 
 from rich.console import Console
-from rich.progress import Progress, SpinnerColumn, TextColumn, TimeElapsedColumn
+from rich.progress import Progress, SpinnerColumn, TextColumn, TimeElapsedColumn, BarColumn
 
 from codesentinel.training.models import CommitInfo, TrainingConfig, VulnCategory
 from codesentinel.training.repository import SECURITY_KEYWORDS, VULNERABLE_REPOS
@@ -133,6 +137,22 @@ class CommitCollector:
     def collect(self) -> list[CommitInfo]:
         repos = VULNERABLE_REPOS[: self.config.max_repos]
 
+        # Filter repos by language
+        filtered_repos = [
+            entry for entry in repos
+            if entry["lang"] in self.config.languages
+        ]
+
+        console.print(f"  [dim]Processing {len(filtered_repos)} repositories (filtered by language)[/dim]")
+
+        # Use concurrent processing if enabled
+        if self.config.concurrent_repos > 1:
+            return self._collect_concurrent(filtered_repos)
+        else:
+            return self._collect_sequential(filtered_repos)
+
+    def _collect_sequential(self, repos: list[dict]) -> list[CommitInfo]:
+        """Sequential collection (original behavior)."""
         with Progress(
             SpinnerColumn(),
             TextColumn("[progress.description]{task.description}"),
@@ -144,11 +164,6 @@ class CommitCollector:
 
             for entry in repos:
                 repo = entry["repo"]
-                lang = entry["lang"]
-                if lang not in self.config.languages:
-                    progress.advance(task)
-                    continue
-
                 progress.update(task, description=f"Fetching {repo}")
 
                 if self.checkpoint and self.checkpoint.latest_sha(repo):
@@ -168,6 +183,69 @@ class CommitCollector:
                     logger.debug("Failed to fetch %s: %s", repo, e)
                 progress.advance(task)
                 time.sleep(0.3)
+
+        return self.commits
+
+    def _collect_concurrent(self, repos: list[dict]) -> list[CommitInfo]:
+        """Concurrent collection using thread pool for faster processing."""
+        with Progress(
+            SpinnerColumn(),
+            TextColumn("[progress.description]{task.description}"),
+            BarColumn(),
+            TextColumn("[progress.percentage]{task.percentage:>3.0f}%"),
+            TimeElapsedColumn(),
+            console=console,
+            transient=False,
+        ) as progress:
+            task = progress.add_task(
+                f"Collecting commits from {len(repos)} repos (concurrent)...",
+                total=len(repos)
+            )
+
+            def fetch_repo(entry: dict) -> tuple[str, list[CommitInfo]]:
+                repo = entry["repo"]
+                cves = entry.get("cves", [])
+
+                if self.checkpoint and self.checkpoint.latest_sha(repo):
+                    logger.info("Skipping %s — already in checkpoint", repo)
+                    return repo, []
+
+                try:
+                    repo_commits = self._fetch_repo_commits(repo, cves)
+                    if repo_commits and self.checkpoint:
+                        self.checkpoint.set_latest_sha(repo, repo_commits[0].commit_hash)
+                        for c in repo_commits:
+                            self.checkpoint.mark_processed(repo, c.commit_hash)
+                    logger.info("Collected %d commits from %s", len(repo_commits), repo)
+                    return repo, repo_commits
+                except Exception as e:
+                    logger.debug("Failed to fetch %s: %s", repo, e)
+                    return repo, []
+
+            # Process in batches to avoid overwhelming the API
+            batch_size = self.config.batch_size
+            for i in range(0, len(repos), batch_size):
+                batch = repos[i:i + batch_size]
+                console.print(f"  [dim]Processing batch {i//batch_size + 1}/{(len(repos)-1)//batch_size + 1}[/dim]")
+
+                with ThreadPoolExecutor(max_workers=self.config.concurrent_repos) as executor:
+                    futures = {
+                        executor.submit(fetch_repo, entry): entry["repo"]
+                        for entry in batch
+                    }
+
+                    for future in as_completed(futures):
+                        repo = futures[future]
+                        try:
+                            _, repo_commits = future.result()
+                            self.commits.extend(repo_commits)
+                        except Exception as e:
+                            logger.debug("Error processing %s: %s", repo, e)
+                        progress.advance(task)
+
+                # Small delay between batches to respect rate limits
+                if i + batch_size < len(repos):
+                    time.sleep(1.0)
 
         return self.commits
 

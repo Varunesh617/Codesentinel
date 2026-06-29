@@ -1,3 +1,6 @@
+# Copyright (c) 2025 CodeSentinel Contributors
+# SPDX-License-Identifier: MIT
+
 from __future__ import annotations
 
 from datetime import datetime
@@ -77,7 +80,7 @@ class TrainedDetector(BaseModel):
 
 
 class TrainingConfig(BaseModel):
-    max_repos: int = 20
+    max_repos: int = 100
     max_commits_per_repo: int = 50
     output_dir: str = "training_output"
     min_pattern_occurrences: int = 2
@@ -86,3 +89,8 @@ class TrainingConfig(BaseModel):
     languages: list[str] = Field(default_factory=lambda: ["python", "javascript", "typescript", "go", "java"])
     resume: bool = False
     checkpoint_file: str = ".training_checkpoint.json"
+    concurrent_repos: int = 5
+    batch_size: int = 10
+    enable_progress: bool = True
+    save_intermediate: bool = True
+    max_file_size_mb: int = 10

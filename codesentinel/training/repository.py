@@ -1,3 +1,6 @@
+# Copyright (c) 2025 CodeSentinel Contributors
+# SPDX-License-Identifier: MIT
+
 """Curated repository database for mining security patterns."""
 
 from __future__ import annotations
@@ -18,6 +21,16 @@ VULNERABLE_REPOS: list[dict] = [
     {"repo": "paramiko/paramiko",             "lang": "python", "tags": ["security", "ssh"], "cves": ["CVE-2018-7750", "CVE-2022-24302"]},
     {"repo": "cryptography/python-cryptography", "lang": "python", "tags": ["crypto"], "cves": ["CVE-2020-36242", "CVE-2023-49083"]},
     {"repo": "pypa/warehouse",                "lang": "python", "tags": ["security", "web"], "cves": ["CVE-2020-29574", "CVE-2023-49063"]},
+    {"repo": "pytest-dev/pytest",               "lang": "python", "tags": ["security", "testing"], "cves": []},
+    {"repo": "sphinx-doc/sphinx",              "lang": "python", "tags": ["security", "documentation"], "cves": []},
+    {"repo": "pallets/click",                 "lang": "python", "tags": ["security", "cli"], "cves": []},
+    {"repo": "python/cpython",                 "lang": "python", "tags": ["security", "runtime"], "cves": []},
+    {"repo": "numpy/numpy",                   "lang": "python", "tags": ["security", "scientific"], "cves": []},
+    {"repo": "pandas-dev/pandas",              "lang": "python", "tags": ["security", "data"], "cves": []},
+    {"repo": "matplotlib/matplotlib",         "lang": "python", "tags": ["security", "visualization"], "cves": []},
+    {"repo": "scrapy/scrapy",                 "lang": "python", "tags": ["security", "web-scraping"], "cves": []},
+    {"repo": "celery/celery",                 "lang": "python", "tags": ["security", "task-queue"], "cves": []},
+    {"repo": "redis/redis-py",                 "lang": "python", "tags": ["security", "database"], "cves": []},
 
     # ── JavaScript / TypeScript ────────────────────────────
     {"repo": "expressjs/express",             "lang": "javascript", "tags": ["security", "web", "framework"], "cves": ["CVE-2022-24999", "CVE-2024-29041"]},
@@ -28,9 +41,22 @@ VULNERABLE_REPOS: list[dict] = [
     {"repo": "sequelize/sequelize",           "lang": "javascript", "tags": ["security", "orm"], "cves": ["CVE-2023-22578", "CVE-2024-32476"]},
     {"repo": "vercel/next.js",                "lang": "typescript", "tags": ["security", "web", "framework"], "cves": ["CVE-2024-34351", "CVE-2024-47831"]},
     {"repo": "nestjs/nest",                   "lang": "typescript", "tags": ["security", "web", "framework"], "cves": []},
-    {"repo": "nodejs/node",                   "lang": "javascript", "tags": ["security", "runtime"], "cves": ["CVE-2021-22930", "CVE-2022-32212"]},
     {"repo": "moment/moment",                 "lang": "javascript", "tags": ["security", "date"], "cves": ["CVE-2022-24785", "CVE-2023-25345"]},
     {"repo": "strapi/strapi",                 "lang": "javascript", "tags": ["security", "cms"], "cves": ["CVE-2023-34092", "CVE-2023-34230"]},
+    {"repo": "facebook/react",                "lang": "javascript", "tags": ["security", "framework"], "cves": []},
+    {"repo": "vuejs/vue",                     "lang": "javascript", "tags": ["security", "framework"], "cves": []},
+    {"repo": "angular/angular",               "lang": "typescript", "tags": ["security", "framework"], "cves": []},
+    {"repo": "webpack/webpack",               "lang": "javascript", "tags": ["security", "build"], "cves": []},
+    {"repo": "babel/babel",                   "lang": "javascript", "tags": ["security", "compiler"], "cves": []},
+    {"repo": "koajs/koa",                     "lang": "javascript", "tags": ["security", "framework"], "cves": []},
+    {"repo": "electron/electron",             "lang": "javascript", "tags": ["security", "desktop"], "cves": []},
+    {"repo": "facebook/react-native",        "lang": "javascript", "tags": ["security", "mobile"], "cves": []},
+    {"repo": "vitejs/vite",                   "lang": "typescript", "tags": ["security", "build"], "cves": []},
+    {"repo": "denoland/deno",                 "lang": "typescript", "tags": ["security", "runtime"], "cves": []},
+    {"repo": "bunjs/bun",                     "lang": "javascript", "tags": ["security", "runtime"], "cves": []},
+    {"repo": "playwright/playwright",         "lang": "typescript", "tags": ["security", "testing"], "cves": []},
+    {"repo": "trpc/trpc",                     "lang": "typescript", "tags": ["security", "api"], "cves": []},
+    {"repo": "remix-run/remix",               "lang": "typescript", "tags": ["security", "framework"], "cves": []},
 
     # ── Go ─────────────────────────────────────────────────
     {"repo": "gin-gonic/gin",                 "lang": "go", "tags": ["security", "web", "framework"], "cves": ["CVE-2023-26125", "CVE-2024-24783"]},
@@ -39,6 +65,14 @@ VULNERABLE_REPOS: list[dict] = [
     {"repo": "labstack/echo",                 "lang": "go", "tags": ["security", "web", "framework"], "cves": ["CVE-2024-25619"]},
     {"repo": "hashicorp/vault",               "lang": "go", "tags": ["security", "secrets"], "cves": ["CVE-2023-7100", "CVE-2024-7594"]},
     {"repo": "kubernetes/kubernetes",         "lang": "go", "tags": ["security", "orchestration"], "cves": ["CVE-2020-8554", "CVE-2023-2727"]},
+    {"repo": "prometheus/prometheus",         "lang": "go", "tags": ["security", "monitoring"], "cves": []},
+    {"repo": "grpc/grpc-go",                  "lang": "go", "tags": ["security", "rpc"], "cves": []},
+    {"repo": "docker/docker",                 "lang": "go", "tags": ["security", "containers"], "cves": []},
+    {"repo": "etcd-io/etcd",                  "lang": "go", "tags": ["security", "database"], "cves": []},
+    {"repo": "consul/consul",                 "lang": "go", "tags": ["security", "service-discovery"], "cves": []},
+    {"repo": "gohugoio/hugo",                 "lang": "go", "tags": ["security", "static-site"], "cves": []},
+    {"repo": "golang/oauth2",                 "lang": "go", "tags": ["security", "auth"], "cves": []},
+    {"repo": "golang/protobuf",               "lang": "go", "tags": ["security", "serialization"], "cves": []},
 
     # ── Java ───────────────────────────────────────────────
     {"repo": "spring-projects/spring-framework", "lang": "java", "tags": ["security", "web", "framework"], "cves": ["CVE-2022-22965", "CVE-2024-22262"]},
@@ -46,16 +80,43 @@ VULNERABLE_REPOS: list[dict] = [
     {"repo": "apache/logging-log4j2",            "lang": "java", "tags": ["security", "logging"], "cves": ["CVE-2021-44228", "CVE-2021-45046"]},
     {"repo": "apache/struts",                    "lang": "java", "tags": ["security", "web"], "cves": ["CVE-2017-5638", "CVE-2023-50164"]},
     {"repo": "elastic/elasticsearch",            "lang": "java", "tags": ["security", "search"], "cves": ["CVE-2021-22144", "CVE-2024-23451"]},
+    {"repo": "hibernate/hibernate-orm",         "lang": "java", "tags": ["security", "orm"], "cves": []},
+    {"repo": "quarkusio/quarkus",               "lang": "java", "tags": ["security", "framework"], "cves": []},
+    {"repo": "micronaut-projects/micronaut-core", "lang": "java", "tags": ["security", "framework"], "cves": []},
+    {"repo": "jakartaee/jakarta.ee",           "lang": "java", "tags": ["security", "enterprise"], "cves": []},
+    {"repo": "apache/maven",                    "lang": "java", "tags": ["security", "build"], "cves": []},
+    {"repo": "apache/tomcat",                   "lang": "java", "tags": ["security", "server"], "cves": []},
+    {"repo": "jetty/jetty.project",             "lang": "java", "tags": ["security", "server"], "cves": []},
+    {"repo": "netty/netty",                     "lang": "java", "tags": ["security", "networking"], "cves": []},
+    {"repo": "google/guava",                    "lang": "java", "tags": ["security", "utility"], "cves": []},
 
     # ── Rust ───────────────────────────────────────────────
     {"repo": "actix/actix-web",               "lang": "rust", "tags": ["security", "web", "framework"], "cves": []},
     {"repo": "serde-rs/serde",                "lang": "rust", "tags": ["security", "serialization"], "cves": []},
     {"repo": "hyperium/hyper",                "lang": "rust", "tags": ["security", "http"], "cves": []},
+    {"repo": "tokio-rs/tokio",                 "lang": "rust", "tags": ["security", "async"], "cves": []},
+    {"repo": "rust-lang/rust",                "lang": "rust", "tags": ["security", "compiler"], "cves": []},
+    {"repo": "rust-lang/cargo",                "lang": "rust", "tags": ["security", "package-manager"], "cves": []},
+    {"repo": "dtolnay/anyhow",                "lang": "rust", "tags": ["security", "error-handling"], "cves": []},
+    {"repo": "rustls/rustls",                 "lang": "rust", "tags": ["security", "tls"], "cves": []},
+    {"repo": "seanmonstar/reqwest",            "lang": "rust", "tags": ["security", "http"], "cves": []},
+    {"repo": "Geal/nom",                      "lang": "rust", "tags": ["security", "parser"], "cves": []},
+
+    # ── Other (PHP, Ruby, C#, etc.) ─────────────────────────
+    {"repo": "laravel/framework",              "lang": "php", "tags": ["security", "web", "framework"], "cves": []},
+    {"repo": "symfony/symfony",                "lang": "php", "tags": ["security", "web", "framework"], "cves": []},
+    {"repo": "woocommerce/woocommerce",        "lang": "php", "tags": ["security", "ecommerce"], "cves": []},
+    {"repo": "wordpress/wordpress",            "lang": "php", "tags": ["security", "cms"], "cves": []},
+    {"repo": "magento/magento2",               "lang": "php", "tags": ["security", "ecommerce"], "cves": []},
+    {"repo": "rails/rails",                    "lang": "ruby", "tags": ["security", "web", "framework"], "cves": []},
+    {"repo": "sinatra/sinatra",                "lang": "ruby", "tags": ["security", "web", "framework"], "cves": []},
+    {"repo": "jekyll/jekyll",                  "lang": "ruby", "tags": ["security", "static-site"], "cves": []},
+    {"repo": "dotnet/runtime",                 "lang": "csharp", "tags": ["security", "runtime"], "cves": []},
+    {"repo": "dotnet/aspnetcore",              "lang": "csharp", "tags": ["security", "web", "framework"], "cves": []},
 
     # ── Security training / deliberately vulnerable ────────
     {"repo": "WebGoat/WebGoat",               "lang": "java", "tags": ["training", "security"], "cves": []},
     {"repo": "OWASP/NodeGoat",                "lang": "javascript", "tags": ["training", "security"], "cves": []},
-    {"repo": "WebGoat/WebGoat.NET",           "lang": "csharp", "tags": ["training", "security"], "cves": []},
     {"repo": "opensecset/goat",               "lang": "go", "tags": ["training", "security"], "cves": []},
     {"repo": "anuragkroy/python-goat",         "lang": "python", "tags": ["training", "security"], "cves": []},
 ]

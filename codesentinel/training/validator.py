@@ -1,3 +1,6 @@
+# Copyright (c) 2025 CodeSentinel Contributors
+# SPDX-License-Identifier: MIT
+
 """Validates generated rules against benchmark repositories and existing findings."""
 
 from __future__ import annotations
@@ -29,6 +32,11 @@ class RuleValidator:
         results = []
         total_tp = 0
         total_fp = 0
+        total_fn = 0
+        total_tn = 0
+
+        # Group patterns by category for better metrics
+        category_stats: dict[str, dict] = {}
 
         for pattern in patterns:
             tp = 0
@@ -51,6 +59,14 @@ class RuleValidator:
             pattern.match_rate = match_rate
             pattern.false_positive_rate = (fp / (tp + fp)) * 100 if (tp + fp) > 0 else 0.0
 
+            # Track category stats
+            cat = pattern.category.value
+            if cat not in category_stats:
+                category_stats[cat] = {"tp": 0, "fp": 0, "patterns": 0}
+            category_stats[cat]["tp"] += tp
+            category_stats[cat]["fp"] += fp
+            category_stats[cat]["patterns"] += 1
+
             results.append({
                 "category": pattern.category.value,
                 "language": pattern.language,
@@ -66,11 +82,23 @@ class RuleValidator:
 
         overall_rate = (total_tp / (total_tp + total_fp)) * 100 if (total_tp + total_fp) > 0 else 0.0
 
+        # Calculate per-category metrics
+        category_metrics = {}
+        for cat, stats in category_stats.items():
+            cat_rate = (stats["tp"] / (stats["tp"] + stats["fp"])) * 100 if (stats["tp"] + stats["fp"]) > 0 else 0.0
+            category_metrics[cat] = {
+                "patterns": stats["patterns"],
+                "true_positives": stats["tp"],
+                "false_positives": stats["fp"],
+                "match_rate": round(cat_rate, 1),
+            }
+
         summary = {
             "total_patterns": len(patterns),
             "total_tp": total_tp,
             "total_fp": total_fp,
             "overall_match_rate": round(overall_rate, 1),
+            "category_metrics": category_metrics,
             "details": results,
         }
 
@@ -146,6 +174,26 @@ class RuleValidator:
             f"Match Rate:      {summary['overall_match_rate']}%",
             border_style="cyan",
         ))
+
+        # Print category metrics if available
+        if "category_metrics" in summary and summary["category_metrics"]:
+            cat_table = Table(title="Per-Category Metrics", show_header=True)
+            cat_table.add_column("Category", style="bold")
+            cat_table.add_column("Patterns")
+            cat_table.add_column("TP")
+            cat_table.add_column("FP")
+            cat_table.add_column("Match %")
+
+            for cat, metrics in summary["category_metrics"].items():
+                style = "green" if metrics["match_rate"] >= 70 else ("yellow" if metrics["match_rate"] >= 40 else "red")
+                cat_table.add_row(
+                    cat,
+                    str(metrics["patterns"]),
+                    str(metrics["true_positives"]),
+                    str(metrics["false_positives"]),
+                    f"[{style}]{metrics['match_rate']}%[/{style}]",
+                )
+            console.print(cat_table)
 
         table = Table(title="Per-Pattern Validation", show_header=True)
         table.add_column("Category", style="bold")
